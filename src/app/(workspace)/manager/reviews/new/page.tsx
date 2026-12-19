@@ -20,7 +20,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <Link className="back-link" href="/manager"><ArrowLeft size={16} aria-hidden="true" /> Overview</Link>
+      <Link className="btn btn-primary back-link" href="/manager"><ArrowLeft size={17} aria-hidden="true" /> Back to Overview</Link>
       <header className="page-header">
         <div>
           <p className="eyebrow">{monthLabel(monthDate)} check-in</p>

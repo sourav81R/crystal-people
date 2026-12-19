@@ -96,7 +96,10 @@ export async function inviteTeamMember(_state: InviteState, formData: FormData):
   }
   if (!existing) return fail("Could not create the invite. Please try again.");
   const { data: membership } = await admin
-    .from("team_members").select("employee_id").eq("manager_id", manager.id).eq("employee_id", existing.id).maybeSingle();
+    .from("team_members").select("employee_id, removed_at").eq("manager_id", manager.id).eq("employee_id", existing.id).maybeSingle();
+  if (membership?.removed_at) {
+    return fail("This person was removed from your team. Open Team, choose the Removed tab and press Restore to bring them back.");
+  }
   if (!membership || existing.last_sign_in_at) {
     return fail("This email already has a Crystal People account. Ask an admin if they need to move teams.");
   }

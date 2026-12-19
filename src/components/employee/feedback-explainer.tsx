@@ -10,7 +10,7 @@ type State = { status: "idle" } | { status: "loading"; language: Language } | { 
  * Plain-language explanation of one review, in English, Hindi or Bengali.
  * Results are cached per language for the session so switching back is instant and free.
  */
-export function FeedbackExplainer({ reviewId, defaultOpen = false }: { reviewId: string; defaultOpen?: boolean }) {
+export function FeedbackExplainer({ reviewId, defaultOpen = false, hint }: { reviewId: string; defaultOpen?: boolean; hint?: string }) {
   const [state, setState] = useState<State>({ status: "idle" });
   const [cache, setCache] = useState<Partial<Record<Language, Explanation>>>({});
   const active = state.status === "done" || state.status === "loading" ? state.language : null;
@@ -39,7 +39,10 @@ export function FeedbackExplainer({ reviewId, defaultOpen = false }: { reviewId:
       <div className="explainer-bar">
         <span className="explainer-title">
           <span className="ai-badge"><Languages size={16} aria-hidden="true" /></span>
-          {defaultOpen ? "Explain my feedback simply" : "Explain this feedback"}
+          <span className="explainer-text">
+            {defaultOpen ? "Explain my feedback simply" : <span>Explain<span className="explainer-long"> this feedback</span></span>}
+            {hint && <small>{hint}</small>}
+          </span>
         </span>
         <span className="lang-group" role="group" aria-label="Choose a language">
           {(Object.keys(LANGUAGES) as Language[]).map((code) => (

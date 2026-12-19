@@ -35,6 +35,7 @@ Crystal runs temperature-controlled warehouses (frozen −18 °C, chilled +4 °C
 
 - **One-click demo access** for evaluators (server action; passwords never reach the browser), plus normal email/password sign-in with Supabase Auth.
 - **Add team member:** the manager creates the account and shares a one-time set-up link (WhatsApp button or copy). No email is needed and the person picks their own password. Link previews can't use up the link, links expire after an hour, re-adding someone who hasn't joined yet issues a fresh link, and invites are limited to 10 per manager per hour.
+- **Remove and restore team members:** remove one person with the red bin button, or tick several (or Select all) and use **Remove selected**. A confirmation shows who is affected, and an **Undo** appears afterwards. Removed people leave the team list and totals, can't sign in, and keep every past review; the **Removed** tab restores them in one click. The two demo sign-in accounts are locked so the shared demo always works.
 - **Manager:** cycle progress ring, KPIs, team trend chart, rule-based team pulse, searchable roster filtered by site, department and status, 3-step review form with live overall score and history, edit with optimistic concurrency (revision check), and a "Next pending person" flow.
 - **Employee:** latest-result hero, per-area bars with deltas, trend chart, full timeline, and an AI explainer in three languages.
 - **Supabase:** one row per employee per month (`performance_reviews`) with score, comment, employee and timestamps; private avatar storage.
@@ -46,7 +47,7 @@ Crystal runs temperature-controlled warehouses (frozen −18 °C, chilled +4 °C
 Next.js 16 App Router (TypeScript)
 ├─ Server Components  → read via Supabase (RLS-scoped to the signed-in user)
 ├─ Route handlers     → /api/reviews (POST, PATCH), /api/ai/feedback, /api/ai/explain, /api/profile/avatar
-├─ Server actions     → demo sign-in, add team member, accept invite
+├─ Server actions     → demo sign-in, add team member, accept invite, remove/restore members
 └─ proxy.ts           → refreshes the auth session cookie
 
 Supabase
@@ -79,7 +80,7 @@ Copy-Item .env.example .env.local   # then fill in the values
 | `DEMO_MODE`, `DEMO_MANAGER_PASSWORD`, `DEMO_EMPLOYEE_PASSWORD` | One-click demo login (server-only) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Seed script, and **Add team member** (creates logins). Server-only: never prefix it with `NEXT_PUBLIC_`. Without it, invites are switched off and everything else works. |
 
-Apply the migrations in `supabase/migrations/` in order (`001` → `007`), using the SQL editor or `npx supabase db push`. Then:
+Apply the migrations in `supabase/migrations/` in order (`001` → `008`), using the SQL editor or `npx supabase db push`. Then:
 
 ```powershell
 npm run seed:demo   # 1 manager, 20 fictional staff across 2 sites, 6 months of history

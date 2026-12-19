@@ -17,7 +17,7 @@ export default async function EmployeeTimeline() {
         <div>
           <p className="eyebrow">My timeline</p>
           <h1>Every check-in, in one place</h1>
-          <p className="lede">Your scores and your manager&apos;s feedback, newest first. Tap a language under any review for a simple explanation.</p>
+          <p className="lede">Your scores and your manager&apos;s feedback, newest first. Tap a language on any review for a simple explanation.</p>
         </div>
         {reviews.length > 0 && (
           <div className="header-actions">

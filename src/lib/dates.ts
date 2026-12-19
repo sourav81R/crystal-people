@@ -33,6 +33,11 @@ export function monthLabel(date: string) {
   return new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" }).format(toUtcDate(date));
 }
 
+/** "2026-12-01" → "Dec 2026" */
+export function shortMonthYear(date: string) {
+  return new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" }).format(toUtcDate(date));
+}
+
 /** "2026-12-01" → "Dec '26" */
 export function shortMonthLabel(date: string) {
   const d = toUtcDate(date);

@@ -50,3 +50,22 @@ export async function POST(request: Request) {
   const { data: signed } = await supabase.storage.from("avatars").createSignedUrl(path, 300);
   return NextResponse.json({ data: { path, url: signed?.signedUrl ?? null } }, { headers: { "Cache-Control": "private, no-store" } });
 }
+
+/** Remove the signed-in person's photo: clear it from the profile, then delete the file. */
+export async function DELETE(request: Request) {
+  if (!sameOrigin(request)) return apiError("Invalid request origin.", 403);
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return apiError("Sign in required.", 401);
+
+  const { data: current } = await supabase.from("profiles").select("avatar_path").eq("id", user.id).single();
+  if (!current?.avatar_path) return NextResponse.json({ data: { removed: false } }, { headers: { "Cache-Control": "private, no-store" } });
+
+  const { error: updateError } = await supabase.from("profiles").update({ avatar_path: null }).eq("id", user.id);
+  if (updateError) return apiError("Could not remove the photo.", 400);
+  // The profile no longer points at the file, so a failed delete only leaves an unused file behind.
+  if (current.avatar_path.startsWith(`${user.id}/`)) await supabase.storage.from("avatars").remove([current.avatar_path]);
+
+  return NextResponse.json({ data: { removed: true } }, { headers: { "Cache-Control": "private, no-store" } });
+}

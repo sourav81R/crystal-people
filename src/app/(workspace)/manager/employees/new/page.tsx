@@ -13,7 +13,7 @@ export default async function AddTeamMemberPage() {
 
   return (
     <>
-      <Link className="back-link" href="/manager/employees"><ArrowLeft size={16} aria-hidden="true" /> Team</Link>
+      <Link className="btn btn-primary back-link" href="/manager/employees"><ArrowLeft size={17} aria-hidden="true" /> Back to Team</Link>
       <header className="page-header">
         <div>
           <p className="eyebrow">Manager workspace</p>

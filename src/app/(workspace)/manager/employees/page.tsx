@@ -8,7 +8,7 @@ import { groupByEmployee } from "@/lib/insights";
 import { Roster, type RosterEntry } from "@/components/manager/roster";
 
 export default async function TeamPage() {
-  const [, { members, reviews }] = await Promise.all([requireProfile("manager"), loadTeam()]);
+  const [, { members, reviews, removedMembers, protectedIds }] = await Promise.all([requireProfile("manager"), loadTeam()]);
   const byEmployee = groupByEmployee(reviews);
   const month = currentMonth();
 
@@ -36,7 +36,7 @@ export default async function TeamPage() {
           <Link className="btn btn-primary" href="/manager/reviews/new"><ClipboardPlus size={17} aria-hidden="true" /> New review</Link>
         </div>
       </header>
-      <Roster entries={entries} month={month} mode="directory" />
+      <Roster entries={entries} month={month} mode="directory" removed={removedMembers} protectedIds={protectedIds} />
     </>
   );
 }

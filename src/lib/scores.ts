@@ -6,6 +6,13 @@ export const DIMENSIONS: ReadonlyArray<{ key: Dimension; label: string; hint: st
   { key: "teamwork", label: "Teamwork", hint: "Shift handovers, dock coordination, helping colleagues at peak" },
 ];
 
+/** One colour per area, shared by the trend chart lines, the score bars and the score dots. */
+export const DIMENSION_COLOR: Record<Dimension, string> = {
+  output_quality: "var(--series-1)",
+  attendance: "var(--series-2)",
+  teamwork: "var(--series-3)",
+};
+
 export const SCALE_LABELS: Record<number, string> = {
   1: "Needs urgent support",
   2: "Below expectations",

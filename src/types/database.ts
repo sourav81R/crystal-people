@@ -11,7 +11,7 @@ export type Database = {
         Relationships: [];
       };
       team_members: {
-        Row: { manager_id:string; employee_id:string; created_at:string };
+        Row: { manager_id:string; employee_id:string; created_at:string; removed_at:string|null };
         Insert: { manager_id:string; employee_id:string };
         Update: never;
         Relationships: [
@@ -41,6 +41,8 @@ export type Database = {
       consume_ai_feedback_quota: { Args: Record<string, never>; Returns:boolean };
       consume_ai_quota: { Args: Record<string, never>; Returns:boolean };
       consume_invite_quota: { Args: Record<string, never>; Returns:boolean };
+      demo_account_ids: { Args: Record<string, never>; Returns:string[] };
+      set_team_members_removed: { Args: { p_employee_ids:string[]; p_removed:boolean }; Returns:string[] };
     };
     CompositeTypes: Record<string, never>;
   };

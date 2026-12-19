@@ -3,12 +3,9 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { TrendPoint } from "@/lib/insights";
 import { shortMonthLabel } from "@/lib/dates";
+import { DIMENSION_COLOR, DIMENSIONS } from "@/lib/scores";
 
-const SERIES = [
-  { key: "output_quality", label: "Output quality", color: "var(--series-1)" },
-  { key: "attendance", label: "Attendance", color: "var(--series-2)" },
-  { key: "teamwork", label: "Teamwork", color: "var(--series-3)" },
-] as const;
+const SERIES = DIMENSIONS.map(({ key, label }) => ({ key, label, color: DIMENSION_COLOR[key] }));
 
 type TipProps = { active?: boolean; label?: string; payload?: Array<{ dataKey?: unknown; value?: unknown }> };
 

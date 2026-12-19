@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
   const { employee_id, review_month, output_quality, attendance, teamwork, notes } = parsed.data;
   const { data: assignment } = await supabase
-    .from("team_members").select("employee_id").eq("manager_id", user.id).eq("employee_id", employee_id).maybeSingle();
+    .from("team_members").select("employee_id").eq("manager_id", user.id).eq("employee_id", employee_id).is("removed_at", null).maybeSingle();
   if (!assignment) return apiError("This person is not on your team.", 404);
 
   const { data: allowed } = await supabase.rpc("consume_ai_quota");

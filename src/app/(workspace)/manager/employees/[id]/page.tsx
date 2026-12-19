@@ -12,6 +12,7 @@ import { BandChip, Delta, ScorePill } from "@/components/ui/score";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { DimensionBars } from "@/components/charts/dimension-bars";
 import { ReviewTimeline } from "@/components/reviews/review-timeline";
+import { RestoreBanner } from "@/components/manager/restore-banner";
 
 export default async function EmployeeDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,10 +20,11 @@ export default async function EmployeeDetail({ params }: { params: Promise<{ id:
   const supabase = await createClient();
 
   // RLS: a manager can read only profiles and reviews of their own team. The role check runs alongside.
-  const [, { data: member }, { data: history }] = await Promise.all([
+  const [, { data: member }, { data: history }, { data: membership }] = await Promise.all([
     requireProfile("manager"),
     supabase.from("profiles").select("id, full_name, department, job_title, site, role").eq("id", id).maybeSingle(),
     supabase.from("performance_reviews").select("*").eq("employee_id", id).order("review_month", { ascending: false }),
+    supabase.from("team_members").select("removed_at").eq("employee_id", id).maybeSingle(),
   ]);
   if (!member || member.role !== "employee") notFound();
   const person = member as TeamMember;
@@ -31,10 +33,14 @@ export default async function EmployeeDetail({ params }: { params: Promise<{ id:
   const month = currentMonth();
   const reviewedThisMonth = latest?.review_month === `${month}-01`;
   const signals = signalsFor(id, reviews);
+  const removedAt = membership?.removed_at ?? null;
+  const removedOn = removedAt
+    ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(removedAt))
+    : "";
 
   return (
     <>
-      <Link className="back-link" href="/manager/employees"><ArrowLeft size={16} aria-hidden="true" /> Team</Link>
+      <Link className="btn btn-primary back-link" href="/manager/employees"><ArrowLeft size={17} aria-hidden="true" /> Back to Team</Link>
 
       <header className="page-header" style={{ alignItems: "center" }}>
         <div style={{ display: "flex", gap: 18, alignItems: "center" }}>
@@ -48,14 +54,18 @@ export default async function EmployeeDetail({ params }: { params: Promise<{ id:
             </p>
           </div>
         </div>
-        <div className="header-actions">
-          <Link className="btn btn-primary" href={`/manager/reviews/new?employee_id=${id}&month=${month}`}>
-            <ClipboardPlus size={17} aria-hidden="true" /> {reviewedThisMonth ? "Edit this month's review" : "Start this month's review"}
-          </Link>
-        </div>
+        {!removedAt && (
+          <div className="header-actions">
+            <Link className="btn btn-primary" href={`/manager/reviews/new?employee_id=${id}&month=${month}`}>
+              <ClipboardPlus size={17} aria-hidden="true" /> {reviewedThisMonth ? "Edit this month's review" : "Start this month's review"}
+            </Link>
+          </div>
+        )}
       </header>
 
-      {signals.length > 0 && (
+      {removedAt && <RestoreBanner id={id} name={person.full_name} removedOn={removedOn} />}
+
+      {!removedAt && signals.length > 0 && (
         <div style={{ display: "grid", gap: 8, marginBottom: 18 }}>
           {signals.map((s) => (
             <p key={s.kind} className={s.kind === "recognise" || s.kind === "improving" ? "alert alert-success" : "alert alert-warn"} style={{ margin: 0 }}>
@@ -91,7 +101,7 @@ export default async function EmployeeDetail({ params }: { params: Promise<{ id:
         {reviews.length === 0 ? (
           <div className="card empty"><h3>No reviews yet</h3><p>The first monthly check-in will appear here.</p></div>
         ) : (
-          <ReviewTimeline reviews={reviews} editHref={(r) => `/manager/reviews/new?employee_id=${id}&month=${r.review_month.slice(0, 7)}`} />
+          <ReviewTimeline reviews={reviews} editHref={removedAt ? undefined : (r) => `/manager/reviews/new?employee_id=${id}&month=${r.review_month.slice(0, 7)}`} />
         )}
       </div>
     </>

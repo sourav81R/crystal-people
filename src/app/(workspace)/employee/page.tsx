@@ -1,16 +1,21 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Clock3, Snowflake } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronRight, Clock3, ShieldCheck } from "lucide-react";
 import { getClaims, requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { currentMonth, monthLabel } from "@/lib/dates";
-import { overallOf } from "@/lib/scores";
+import { currentMonth, monthLabel, shortMonthYear } from "@/lib/dates";
+import { DIMENSION_COLOR, DIMENSIONS, overallOf, scoreBand } from "@/lib/scores";
 import { monthlyTrend } from "@/lib/insights";
 import type { Review } from "@/types/domain";
-import { BandChip, Delta } from "@/components/ui/score";
+import { BandChip, Delta, ScorePill } from "@/components/ui/score";
 import { DimensionBars } from "@/components/charts/dimension-bars";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { FeedbackExplainer } from "@/components/employee/feedback-explainer";
-import { ReviewTimeline } from "@/components/reviews/review-timeline";
+
+const SCORING = [
+  { key: "output_quality", label: "Output quality", text: "Accurate picking, putaway and scans; careful handling of cold stock." },
+  { key: "attendance", label: "Attendance", text: "On time for every shift, with leave planned in advance." },
+  { key: "teamwork", label: "Teamwork", text: "Clean shift handovers and helping at the dock during peaks." },
+] as const;
 
 export default async function EmployeeHome() {
   const [profile, claims, supabase] = await Promise.all([requireProfile("employee"), getClaims(), createClient()]);
@@ -32,24 +37,29 @@ export default async function EmployeeHome() {
   }
 
   const overall = overallOf(latest);
+  const earlier = reviews.slice(1, 5);
   return (
     <>
-      <section className="hero">
+      <section className="hero emp-hero">
         <div className="emp-hero-grid">
-          <div>
-            <p className="eyebrow">Your latest check-in · {monthLabel(latest.review_month)}</p>
-            <h1>Hi {firstName}, here is how your month went.</h1>
-            <div className="hero-quote">
-              <p>{latest.comment}</p>
-              <span>Feedback from your manager</span>
-            </div>
-            <div className="hero-actions">
-              <Link className="btn btn-light" href="/employee/performance">See your full timeline <ArrowRight size={16} aria-hidden="true" /></Link>
+          <div className="emp-hero-main">
+            <div className="emp-hero-eyebrow">
+              <p className="eyebrow">Your latest check-in · {monthLabel(latest.review_month)}</p>
               {!thisMonthDone && (
                 <span className="chip"><Clock3 size={13} aria-hidden="true" /> {monthLabel(`${currentMonth()}-01`)} review coming soon</span>
               )}
             </div>
+            <h1>Hi {firstName}, here is how your month went.</h1>
+            <figure className="hero-quote">
+              <blockquote><p>{latest.comment}</p></blockquote>
+              <figcaption>
+                <span>Feedback from your manager</span>
+                <Link className="link" href="/employee/performance">Full timeline <ArrowRight size={15} aria-hidden="true" /></Link>
+              </figcaption>
+            </figure>
+            <FeedbackExplainer reviewId={latest.id} defaultOpen hint="A short summary and what to focus on next month" />
           </div>
+
           <div className="hero-score">
             <div className="hero-score-top">
               <div>
@@ -64,39 +74,68 @@ export default async function EmployeeHome() {
         </div>
       </section>
 
-      <section className="section card card-pad" style={{ paddingTop: 18 }}>
-        <p className="muted" style={{ margin: "0 0 2px", fontSize: 14 }}>
-          Prefer Hindi or Bengali? Get a short, simple explanation of this feedback and what to focus on next month.
-        </p>
-        <FeedbackExplainer reviewId={latest.id} defaultOpen />
-      </section>
-
-      <div className="grid-2 section">
+      <div className="emp-grid section">
         <section className="card">
           <div className="card-head"><div><h3>Your progress</h3><p>Each area, month by month</p></div></div>
-          <TrendChart data={monthlyTrend(reviews)} caption="Your scores per area by month, on a 1 to 5 scale" />
+          <TrendChart data={monthlyTrend(reviews)} height={220} caption="Your scores per area by month, on a 1 to 5 scale" />
         </section>
-        <section className="card card-pad" style={{ display: "grid", gap: 14, alignContent: "start" }}>
-          <span className="kpi-icon" style={{ width: 40, height: 40 }}><Snowflake size={19} aria-hidden="true" /></span>
-          <h3 style={{ margin: 0, fontSize: 17 }}>How scoring works</h3>
-          <ul className="muted" style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 8, fontSize: 14 }}>
-            <li><strong style={{ color: "var(--text)" }}>Output quality:</strong> accuracy in picking, putaway and scans; careful handling of cold stock.</li>
-            <li><strong style={{ color: "var(--text)" }}>Attendance:</strong> on time for every shift, leave planned in advance.</li>
-            <li><strong style={{ color: "var(--text)" }}>Teamwork:</strong> clean shift handovers, helping at the dock during peaks.</li>
-          </ul>
-          <p className="muted" style={{ margin: 0, fontSize: 13.5 }}>1 = needs urgent support · 3 = meets expectations · 5 = outstanding. Only you and your manager can see your reviews.</p>
+
+        <section className="card recent-card" aria-labelledby="earlier-title">
+          <div className="card-head">
+            <div><h3 id="earlier-title">Earlier check-ins</h3><p>{earlier.length ? "Tap a month to read the full feedback" : "Your earlier months will show here"}</p></div>
+            {reviews.length > 1 && <Link className="link" href="/employee/performance">All {reviews.length} <ArrowRight size={15} aria-hidden="true" /></Link>}
+          </div>
+          {earlier.length > 0 ? (
+            <ul className="recent-list">
+              {earlier.map((review, i) => {
+                const score = overallOf(review);
+                const before = reviews[i + 2];
+                return (
+                  <li key={review.id}>
+                    <Link className="recent-row" href={`/employee/performance#m-${review.review_month.slice(0, 7)}`}>
+                      <span className="recent-month">
+                        <strong>{shortMonthYear(review.review_month)}</strong>
+                        <small>
+                          {scoreBand(score).label}
+                          {before && <> · <Delta value={score - overallOf(before)} /></>}
+                        </small>
+                      </span>
+                      <span className="recent-dims">
+                        {DIMENSIONS.map(({ key, label }) => (
+                          <span key={key} title={label}>
+                            <i style={{ background: DIMENSION_COLOR[key] }} aria-hidden="true" />
+                            <span className="visually-hidden">{label} </span>{review[key]}
+                          </span>
+                        ))}
+                      </span>
+                      <ScorePill score={score} />
+                      <ChevronRight size={16} className="recent-go" aria-hidden="true" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="muted" style={{ padding: "12px 24px 22px", margin: 0, fontSize: 14 }}>This is your first check-in. Next month you will see how you are moving.</p>
+          )}
         </section>
       </div>
 
-      {reviews.length > 1 && (
-        <div className="section">
-          <div className="section-head">
-            <div><h2>Earlier check-ins</h2><p>Your most recent months</p></div>
-            <Link className="link" href="/employee/performance">All {reviews.length} reviews <ArrowRight size={15} aria-hidden="true" /></Link>
-          </div>
-          <ReviewTimeline reviews={reviews} start={1} limit={2} />
+      <section className="card scoring-strip section" aria-labelledby="scoring-title">
+        <div className="scoring-intro">
+          <h3 id="scoring-title">How scoring works</h3>
+          <p>1 = needs urgent support · 3 = meets expectations · 5 = outstanding</p>
+          <p className="scoring-private"><ShieldCheck size={14} aria-hidden="true" /> Only you and your manager can see your reviews.</p>
         </div>
-      )}
+        <ul className="scoring-list">
+          {SCORING.map((item) => (
+            <li key={item.key}>
+              <i style={{ background: DIMENSION_COLOR[item.key] }} aria-hidden="true" />
+              <div><strong>{item.label}</strong><span>{item.text}</span></div>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }

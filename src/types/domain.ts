@@ -13,6 +13,9 @@ export type Profile = {
 /** The fields a roster or directory needs about a team member. */
 export type TeamMember = Pick<Profile, "id" | "full_name" | "department" | "job_title" | "site">;
 
+/** Someone removed from the team: hidden from the roster, history kept, can be restored. */
+export type RemovedMember = TeamMember & { removed_at: string };
+
 export type Review = {
   id: string;
   employee_id: string;

@@ -25,7 +25,7 @@ function greeting() {
 
 export default async function ManagerDashboard({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   // Role check and data load run together; RLS already limits the data to this manager's team.
-  const [profile, params, { members, reviews }] = await Promise.all([requireProfile("manager"), searchParams, loadTeam()]);
+  const [profile, params, { members, reviews, removedMembers, protectedIds }] = await Promise.all([requireProfile("manager"), searchParams, loadTeam()]);
   const latestMonth = currentMonth();
   const month = isMonth(params.month) && params.month <= latestMonth ? params.month : latestMonth;
   const monthDate = `${month}-01`;
@@ -105,8 +105,8 @@ export default async function ManagerDashboard({ searchParams }: { searchParams:
                 <ClipboardPen size={17} aria-hidden="true" /> Continue reviews
               </Link>
             )}
-            <Link className="btn btn-secondary" href="/manager/employees/new">
-              <UserPlus size={17} aria-hidden="true" /> Add team member
+            <Link className="btn btn-secondary" href="/manager/employees/new" aria-label="Add team member">
+              <UserPlus size={17} aria-hidden="true" /> <span className="lbl-long">Add team member</span><span className="lbl-short">Add member</span>
             </Link>
             <Link className="btn btn-secondary" href="/manager/reviews">
               <ListChecks size={17} aria-hidden="true" /> All reviews
@@ -200,7 +200,7 @@ export default async function ManagerDashboard({ searchParams }: { searchParams:
           </div>
           <Link className="link" href="/manager/reviews">All reviews <ArrowRight size={15} aria-hidden="true" /></Link>
         </div>
-        <Roster entries={entries} month={month} />
+        <Roster entries={entries} month={month} removed={removedMembers} protectedIds={protectedIds} />
       </div>
     </>
   );
