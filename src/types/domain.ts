@@ -1,0 +1,33 @@
+export type Role = "manager" | "employee";
+
+export type Profile = {
+  id: string;
+  full_name: string;
+  role: Role;
+  department: string | null;
+  job_title: string | null;
+  site: string | null;
+  avatar_path: string | null;
+};
+
+/** The fields a roster or directory needs about a team member. */
+export type TeamMember = Pick<Profile, "id" | "full_name" | "department" | "job_title" | "site">;
+
+export type Review = {
+  id: string;
+  employee_id: string;
+  manager_id: string;
+  review_month: string;
+  output_quality: number;
+  attendance: number;
+  teamwork: number;
+  overall_score: number;
+  comment: string;
+  revision: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type Dimension = "output_quality" | "attendance" | "teamwork";
+
+export type ScoreSet = Pick<Review, Dimension>;
