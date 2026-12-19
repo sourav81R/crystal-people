@@ -14,13 +14,13 @@ import { DimensionBars } from "@/components/charts/dimension-bars";
 import { ReviewTimeline } from "@/components/reviews/review-timeline";
 
 export default async function EmployeeDetail({ params }: { params: Promise<{ id: string }> }) {
-  await requireProfile("manager");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
 
-  // RLS: a manager can read only profiles and reviews of their own team.
-  const [{ data: member }, { data: history }] = await Promise.all([
+  // RLS: a manager can read only profiles and reviews of their own team. The role check runs alongside.
+  const [, { data: member }, { data: history }] = await Promise.all([
+    requireProfile("manager"),
     supabase.from("profiles").select("id, full_name, department, job_title, site, role").eq("id", id).maybeSingle(),
     supabase.from("performance_reviews").select("*").eq("employee_id", id).order("review_month", { ascending: false }),
   ]);

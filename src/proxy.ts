@@ -18,7 +18,9 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getUser();
+  // Refreshes an expiring session and verifies the JWT locally against the
+  // project's public signing keys, so no Auth-server round trip per request.
+  await supabase.auth.getClaims();
   return response;
 }
 

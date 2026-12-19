@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CircleCheck, Clock3, PencilLine, Search, Users } from "lucide-react";
+import { ArrowUpRight, CircleCheck, Clock3, Search, SquarePen, Users } from "lucide-react";
 import type { TeamMember } from "@/types/domain";
 import { Avatar } from "@/components/ui/avatar";
 import { Delta, ScorePill } from "@/components/ui/score";
@@ -113,9 +113,15 @@ export function Roster({ entries, month, mode = "cycle" }: { entries: RosterEntr
                 </span>
                 <span className="row-actions">
                   {mode === "cycle" ? (
-                    <Link className={done ? "btn btn-ghost btn-sm" : "btn btn-primary btn-sm"} href={reviewHref}>
-                      {done ? <><PencilLine size={14} aria-hidden="true" /> Edit</> : <>Start review <ArrowUpRight size={14} aria-hidden="true" /></>}
-                    </Link>
+                    done ? (
+                      <Link className="edit-icon-btn" href={reviewHref} aria-label={`Edit ${member.full_name}’s review`} title="Edit review">
+                        <SquarePen size={17} strokeWidth={2.2} aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <Link className="btn btn-primary btn-sm" href={reviewHref}>
+                        Start review <ArrowUpRight size={14} aria-hidden="true" />
+                      </Link>
+                    )
                   ) : (
                     <Link className="btn btn-secondary btn-sm" href={`/manager/employees/${member.id}`}>
                       View history <ArrowUpRight size={14} aria-hidden="true" />

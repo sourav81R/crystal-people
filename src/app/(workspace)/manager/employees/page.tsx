@@ -8,8 +8,7 @@ import { groupByEmployee } from "@/lib/insights";
 import { Roster, type RosterEntry } from "@/components/manager/roster";
 
 export default async function TeamPage() {
-  await requireProfile("manager");
-  const { members, reviews } = await loadTeam();
+  const [, { members, reviews }] = await Promise.all([requireProfile("manager"), loadTeam()]);
   const byEmployee = groupByEmployee(reviews);
   const month = currentMonth();
 

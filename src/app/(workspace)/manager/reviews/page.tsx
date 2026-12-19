@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClipboardPlus, PencilLine } from "lucide-react";
+import { ClipboardPlus, SquarePen } from "lucide-react";
 import { requireProfile } from "@/lib/auth";
 import { loadTeam } from "@/lib/team";
 import { monthLabel } from "@/lib/dates";
@@ -8,8 +8,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { ScorePill } from "@/components/ui/score";
 
 export default async function ReviewsPage() {
-  await requireProfile("manager");
-  const { members, reviews } = await loadTeam();
+  const [, { members, reviews }] = await Promise.all([requireProfile("manager"), loadTeam()]);
   const names = new Map(members.map((m) => [m.id, m]));
   const months = [...new Set(reviews.map((r) => r.review_month))];
 
@@ -53,8 +52,8 @@ export default async function ReviewsPage() {
                         </Link>
                         <span className="cell-muted col-dept" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{review.comment}</span>
                         <ScorePill score={overallOf(review)} />
-                        <Link className="btn btn-ghost btn-sm" href={`/manager/reviews/new?employee_id=${review.employee_id}&month=${month.slice(0, 7)}`} aria-label={`Edit ${name}'s ${monthLabel(month)} review`}>
-                          <PencilLine size={15} aria-hidden="true" />
+                        <Link className="edit-icon-btn" href={`/manager/reviews/new?employee_id=${review.employee_id}&month=${month.slice(0, 7)}`} aria-label={`Edit ${name}'s ${monthLabel(month)} review`} title="Edit review">
+                          <SquarePen size={17} strokeWidth={2.2} aria-hidden="true" />
                         </Link>
                       </li>
                     );

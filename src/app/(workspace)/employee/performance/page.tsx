@@ -1,14 +1,13 @@
 import { CalendarDays } from "lucide-react";
-import { requireProfile } from "@/lib/auth";
+import { getClaims, requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { overallOf } from "@/lib/scores";
 import type { Review } from "@/types/domain";
 import { ReviewTimeline } from "@/components/reviews/review-timeline";
 
 export default async function EmployeeTimeline() {
-  const profile = await requireProfile("employee");
-  const supabase = await createClient();
-  const { data } = await supabase.from("performance_reviews").select("*").eq("employee_id", profile.id).order("review_month", { ascending: false });
+  const [profile, claims, supabase] = await Promise.all([requireProfile("employee"), getClaims(), createClient()]);
+  const { data } = await supabase.from("performance_reviews").select("*").eq("employee_id", claims?.sub ?? profile.id).order("review_month", { ascending: false });
   const reviews = (data ?? []) as Review[];
   const best = reviews.length ? Math.max(...reviews.map(overallOf)) : null;
 

@@ -5,12 +5,13 @@
   "scripts": {
     "dev": "node scripts/next-cli.mjs dev --webpack",
     "build": "node scripts/next-cli.mjs build --webpack",
-    "start": "next start",
+    "start": "node scripts/next-cli.mjs start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "seed:demo": "tsx scripts/seed-users.ts"
+    "seed:demo": "tsx scripts/seed-users.ts",
+    "preview": "npm run build && node scripts/next-cli.mjs start -p 3002"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

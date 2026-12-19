@@ -1,17 +1,13 @@
-import { requireProfile } from "@/lib/auth";
+import { getClaims, requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import AvatarUploader from "@/components/profile/avatar-uploader";
 
 export default async function ProfilePage() {
-  const profile = await requireProfile();
-  const supabase = await createClient();
-  const [{ data: signed }, { data: auth }] = await Promise.all([
-    profile.avatar_path ? supabase.storage.from("avatars").createSignedUrl(profile.avatar_path, 300) : Promise.resolve({ data: null }),
-    supabase.auth.getUser(),
-  ]);
+  const [profile, claims, supabase] = await Promise.all([requireProfile(), getClaims(), createClient()]);
+  const { data: signed } = profile.avatar_path ? await supabase.storage.from("avatars").createSignedUrl(profile.avatar_path, 300) : { data: null };
 
   const details: Array<[string, string | null | undefined]> = [
-    ["Email", auth.user?.email],
+    ["Email", typeof claims?.email === "string" ? claims.email : undefined],
     ["Role", profile.role === "manager" ? "Manager" : "Team member"],
     ["Job title", profile.job_title],
     ["Department", profile.department],

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock3, Snowflake } from "lucide-react";
-import { requireProfile } from "@/lib/auth";
+import { getClaims, requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { currentMonth, monthLabel } from "@/lib/dates";
 import { overallOf } from "@/lib/scores";
@@ -13,10 +13,9 @@ import { FeedbackExplainer } from "@/components/employee/feedback-explainer";
 import { ReviewTimeline } from "@/components/reviews/review-timeline";
 
 export default async function EmployeeHome() {
-  const profile = await requireProfile("employee");
-  const supabase = await createClient();
+  const [profile, claims, supabase] = await Promise.all([requireProfile("employee"), getClaims(), createClient()]);
   // RLS limits this to the signed-in employee's own reviews.
-  const { data } = await supabase.from("performance_reviews").select("*").eq("employee_id", profile.id).order("review_month", { ascending: false });
+  const { data } = await supabase.from("performance_reviews").select("*").eq("employee_id", claims?.sub ?? profile.id).order("review_month", { ascending: false });
   const reviews = (data ?? []) as Review[];
   const [latest, previous] = reviews;
   const firstName = profile.full_name.split(" ")[0];

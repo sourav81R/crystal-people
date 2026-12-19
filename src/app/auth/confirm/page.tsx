@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { BrandMark } from "@/components/brand/logo";
+import { Copyright } from "@/components/shell/copyright";
 import { acceptInvite } from "./actions";
 
 export const metadata: Metadata = { title: "Set up your account" };
@@ -38,6 +39,7 @@ export default async function ConfirmInvitePage({ searchParams }: { searchParams
           </form>
         )}
       </section>
+      <Copyright />
     </main>
   );
 }

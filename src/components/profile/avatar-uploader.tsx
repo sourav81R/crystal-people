@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Camera, LoaderCircle } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 
 export default function AvatarUploader({ name, initialUrl }: { name: string; initialUrl: string | null }) {
+  const router = useRouter();
   const [url, setUrl] = useState(initialUrl);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -22,6 +24,7 @@ export default function AvatarUploader({ name, initialUrl }: { name: string; ini
       if (!response.ok) throw new Error(json.error);
       setUrl(json.data.url);
       setMessage("Profile photo updated.");
+      router.refresh(); // so the account menu in the top bar shows the new photo too
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Upload failed.");
     } finally {

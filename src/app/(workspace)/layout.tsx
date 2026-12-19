@@ -1,21 +1,26 @@
 import Link from "next/link";
 import { CalendarClock, LogOut } from "lucide-react";
-import { requireProfile } from "@/lib/auth";
+import { getClaims, requireProfile } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { currentMonth, daysLeftInMonth, monthLabel } from "@/lib/dates";
 import { BrandMark } from "@/components/brand/logo";
-import { Avatar } from "@/components/ui/avatar";
 import { SidebarNav } from "@/components/shell/sidebar-nav";
+import { UserMenu } from "@/components/shell/user-menu";
+import { Copyright } from "@/components/shell/copyright";
+import { NavDrawer, NavDrawerProvider, NavDrawerToggle } from "@/components/shell/nav-drawer";
 
 export default async function WorkspaceLayout({ children }: { children: React.ReactNode }) {
-  const profile = await requireProfile();
+  const [profile, claims] = await Promise.all([requireProfile(), getClaims()]);
+  const avatarUrl = await signedAvatarUrl(profile.avatar_path);
   const isManager = profile.role === "manager";
   const cycle = monthLabel(`${currentMonth()}-01`);
   const daysLeft = daysLeftInMonth();
   const today = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(new Date());
 
   return (
+    <NavDrawerProvider>
     <div className="shell">
-      <aside className="sidebar">
+      <NavDrawer label={isManager ? "Manager workspace" : "My workspace"}>
         <Link href="/" className="brand">
           <BrandMark />
           <span className="brand-name">
@@ -39,25 +44,19 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
         )}
 
         <div className="sidebar-spacer" />
-        <Link href="/profile" className="sidebar-user">
-          <Avatar name={profile.full_name} size="sm" />
-          <span className="sidebar-user-copy">
-            <strong>{profile.full_name}</strong>
-            <small>{profile.job_title ?? (isManager ? "Manager" : "Team member")}</small>
-          </span>
-        </Link>
         <form action="/auth/signout" method="post">
-          <button className="signout" type="submit">
-            <LogOut size={17} aria-hidden="true" /> Sign out
+          <button className="sidebar-signout" type="submit">
+            <LogOut size={18} aria-hidden="true" /> Sign out
           </button>
         </form>
-      </aside>
+      </NavDrawer>
 
       <div className="main">
         <header className="topbar">
+          <NavDrawerToggle />
           <div className="topbar-mobile-brand">
             <BrandMark size="sm" />
-            Crystal People
+            <span className="brand-text">Crystal People</span>
           </div>
           <div className="topbar-left">
             <span className="crumb">{isManager ? "Manager workspace" : "My workspace"}</span>
@@ -69,15 +68,31 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
               {isManager && <span className="muted">· {daysLeft}d left</span>}
             </span>
             <span className="topbar-date">{today}</span>
-            <form action="/auth/signout" method="post" className="topbar-signout">
-              <button className="btn btn-ghost btn-sm" type="submit" aria-label="Sign out">
-                <LogOut size={16} aria-hidden="true" />
-              </button>
-            </form>
+            <UserMenu
+              name={profile.full_name}
+              email={typeof claims?.email === "string" ? claims.email : undefined}
+              roleLabel={profile.job_title ?? (isManager ? "Manager" : "Team member")}
+              avatarUrl={avatarUrl}
+              homeHref={isManager ? "/manager" : "/employee"}
+            />
           </div>
         </header>
         <main className="page">{children}</main>
+        <Copyright className="app-copyright" />
       </div>
     </div>
+    </NavDrawerProvider>
   );
+}
+
+/** A short-lived link to the person's photo, or null (initials are shown instead). */
+async function signedAvatarUrl(path: string | null | undefined) {
+  if (!path) return null;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.storage.from("avatars").createSignedUrl(path, 3600);
+    return data?.signedUrl ?? null;
+  } catch {
+    return null;
+  }
 }

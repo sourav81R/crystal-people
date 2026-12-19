@@ -8,8 +8,7 @@ import { InviteForm } from "./invite-form";
 const DEFAULT_DEPARTMENTS = ["Warehouse Operations", "Inventory Control", "Dispatch & Loading", "Quality & Food Safety", "Refrigeration & Maintenance"];
 
 export default async function AddTeamMemberPage() {
-  const manager = await requireProfile("manager");
-  const { members } = await loadTeam();
+  const [manager, { members }] = await Promise.all([requireProfile("manager"), loadTeam()]);
   const unique = (values: Array<string | null | undefined>) => [...new Set(values.filter((v): v is string => !!v))].sort();
 
   return (

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { BrandMark } from "@/components/brand/logo";
+import { Copyright } from "@/components/shell/copyright";
 import { SetPasswordForm } from "./set-password-form";
 
 export const metadata: Metadata = { title: "Choose your password" };
@@ -27,6 +28,7 @@ export default async function WelcomePage() {
         </div>
         <SetPasswordForm />
       </section>
+      <Copyright />
     </main>
   );
 }
