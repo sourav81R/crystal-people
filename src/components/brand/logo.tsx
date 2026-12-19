@@ -1,7 +1,7 @@
 /** Original faceted "ice crystal" mark for Crystal People. */
 export function CrystalMark({ size = 20, light = false }: { size?: number; light?: boolean }) {
-  const a = light ? "#0b1220" : "#e0f2fe";
-  const b = light ? "#0284c7" : "#38bdf8";
+  const a = light ? "#1e3a8a" : "#ffffff";
+  const b = light ? "#2563eb" : "#dbeafe";
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M12 2 20 7v10l-8 5-8-5V7l8-5Z" stroke={a} strokeWidth="1.6" strokeLinejoin="round" />

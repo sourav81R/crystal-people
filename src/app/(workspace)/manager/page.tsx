@@ -94,12 +94,12 @@ export default async function ManagerDashboard({ searchParams }: { searchParams:
           </div>
           <div className="progress-ring" role="img" aria-label={`${Math.round(pct * 100)}% of reviews complete`}>
             <svg width="100%" height="100%" viewBox="0 0 148 148">
-              <circle cx="74" cy="74" r={R} fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth="12" />
+              <circle cx="74" cy="74" r={R} fill="none" stroke="#dbeafe" strokeWidth="12" />
               <circle cx="74" cy="74" r={R} fill="none" stroke="url(#ringGrad)" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${C * pct} ${C}`} />
               <defs>
                 <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#38bdf8" />
-                  <stop offset="1" stopColor="#818cf8" />
+                  <stop offset="0" stopColor="#60a5fa" />
+                  <stop offset="1" stopColor="#1d4ed8" />
                 </linearGradient>
               </defs>
             </svg>

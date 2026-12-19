@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClipboardPlus } from "lucide-react";
+import { ClipboardPlus, UserPlus } from "lucide-react";
 import { requireProfile } from "@/lib/auth";
 import { loadTeam } from "@/lib/team";
 import { currentMonth } from "@/lib/dates";
@@ -33,6 +33,7 @@ export default async function TeamPage() {
           <p className="lede">{members.length} people across warehouse operations, inventory, dispatch, quality and maintenance.</p>
         </div>
         <div className="header-actions">
+          <Link className="btn btn-secondary" href="/manager/employees/new"><UserPlus size={17} aria-hidden="true" /> Add team member</Link>
           <Link className="btn btn-primary" href="/manager/reviews/new"><ClipboardPlus size={17} aria-hidden="true" /> New review</Link>
         </div>
       </header>

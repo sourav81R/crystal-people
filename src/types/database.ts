@@ -40,6 +40,7 @@ export type Database = {
     Functions: {
       consume_ai_feedback_quota: { Args: Record<string, never>; Returns:boolean };
       consume_ai_quota: { Args: Record<string, never>; Returns:boolean };
+      consume_invite_quota: { Args: Record<string, never>; Returns:boolean };
     };
     CompositeTypes: Record<string, never>;
   };

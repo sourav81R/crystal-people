@@ -14,6 +14,7 @@ A manager scores each team member monthly on Output Quality, Attendance and Team
 1. **Overview** shows cycle progress, the team trend, and **Team pulse**: who to talk to first (attendance low two months running, score drops, consistent high performers).
 2. Click **Continue reviews**, score all three areas, and type rough notes such as `3 late arrivals, zero pick errors` while giving Attendance a **4**.
 3. Click **Draft feedback**. The copilot flags that the notes contradict the attendance score, then drafts feedback with strengths, improvement areas and a next-month plan. Use it, edit it, or discard it. Nothing is saved until you submit.
+4. Open **Team → Add team member** to create an account for a new joiner and get a one-time set-up link to send on WhatsApp.
 
 **As the employee (Priya, Inventory Controller):**
 1. See the latest score, change since last month, and the manager's feedback.
@@ -33,6 +34,7 @@ Crystal runs temperature-controlled warehouses (frozen −18 °C, chilled +4 °C
 ## Features
 
 - **One-click demo access** for evaluators (server action; passwords never reach the browser), plus normal email/password sign-in with Supabase Auth.
+- **Add team member:** the manager creates the account and shares a one-time set-up link (WhatsApp button or copy). No email is needed and the person picks their own password. Link previews can't use up the link, links expire after an hour, re-adding someone who hasn't joined yet issues a fresh link, and invites are limited to 10 per manager per hour.
 - **Manager:** cycle progress ring, KPIs, team trend chart, rule-based team pulse, searchable roster filtered by site, department and status, 3-step review form with live overall score and history, edit with optimistic concurrency (revision check), and a "Next pending person" flow.
 - **Employee:** latest-result hero, per-area bars with deltas, trend chart, full timeline, and an AI explainer in three languages.
 - **Supabase:** one row per employee per month (`performance_reviews`) with score, comment, employee and timestamps; private avatar storage.
@@ -44,7 +46,7 @@ Crystal runs temperature-controlled warehouses (frozen −18 °C, chilled +4 °C
 Next.js 16 App Router (TypeScript)
 ├─ Server Components  → read via Supabase (RLS-scoped to the signed-in user)
 ├─ Route handlers     → /api/reviews (POST, PATCH), /api/ai/feedback, /api/ai/explain, /api/profile/avatar
-├─ Server action      → demo sign-in
+├─ Server actions     → demo sign-in, add team member, accept invite
 └─ proxy.ts           → refreshes the auth session cookie
 
 Supabase
@@ -75,9 +77,9 @@ Copy-Item .env.example .env.local   # then fill in the values
 | `NEXT_PUBLIC_APP_URL` | Origin used for same-origin checks on write routes |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Free Gemini key from Google AI Studio. Optional: without it, manual feedback still works. |
 | `DEMO_MODE`, `DEMO_MANAGER_PASSWORD`, `DEMO_EMPLOYEE_PASSWORD` | One-click demo login (server-only) |
-| `SUPABASE_SERVICE_ROLE_KEY` | **Seed script only.** Never deploy it. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Seed script, and **Add team member** (creates logins). Server-only: never prefix it with `NEXT_PUBLIC_`. Without it, invites are switched off and everything else works. |
 
-Apply the migrations in `supabase/migrations/` in order (`001` → `006`), using the SQL editor or `npx supabase db push`. Then:
+Apply the migrations in `supabase/migrations/` in order (`001` → `007`), using the SQL editor or `npx supabase db push`. Then:
 
 ```powershell
 npm run seed:demo   # 1 manager, 20 fictional staff across 2 sites, 6 months of history
@@ -94,7 +96,7 @@ Unit tests cover score maths, validation (including spoofed fields and AI output
 
 ## Deploy (Vercel)
 
-Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_APP_URL` (the Vercel URL), `GEMINI_API_KEY`, `GEMINI_MODEL`, `DEMO_MODE=true` and the two demo passwords. Do **not** add the service-role key. In Supabase Auth, set the Site URL to the Vercel URL and disable public sign-ups.
+Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_APP_URL` (the Vercel URL), `GEMINI_API_KEY`, `GEMINI_MODEL`, `DEMO_MODE=true`, the two demo passwords and `SUPABASE_SERVICE_ROLE_KEY` (for invites; it is only read by server code). In Supabase Auth, set the Site URL to the Vercel URL and disable public sign-ups.
 
 ## Documents
 

@@ -96,3 +96,17 @@ describe("monthly trend", () => {
     expect(trend[1]).toMatchObject({ output_quality: 4, overall: 4, count: 2 });
   });
 });
+
+describe("team member invite", () => {
+  const base = { full_name: "Amit Kumar", email: "  Amit.Kumar@Example.com ", job_title: "Forklift Operator", department: "Warehouse Operations", site: "Dhulagarh, Kolkata" };
+  it("normalises the email and accepts a complete invite", async () => {
+    const { inviteSchema } = await import("@/lib/validation");
+    expect(inviteSchema.parse(base).email).toBe("amit.kumar@example.com");
+  });
+  it("rejects a self-chosen role, bad email or missing fields", async () => {
+    const { inviteSchema } = await import("@/lib/validation");
+    expect(inviteSchema.safeParse({ ...base, role: "manager" }).success).toBe(false);
+    expect(inviteSchema.safeParse({ ...base, email: "not-an-email" }).success).toBe(false);
+    expect(inviteSchema.safeParse({ ...base, site: " " }).success).toBe(false);
+  });
+});

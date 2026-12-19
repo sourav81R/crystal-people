@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { demoSignIn, type DemoState } from "./actions";
 
-export function LoginPanel({ demoEnabled }: { demoEnabled: boolean }) {
+export function LoginPanel({ demoEnabled, notice }: { demoEnabled: boolean; notice?: string }) {
   const router = useRouter();
   const [demoState, demoAction, demoPending] = useActionState<DemoState, FormData>(demoSignIn, null);
   const [email, setEmail] = useState("");
@@ -38,6 +38,8 @@ export function LoginPanel({ demoEnabled }: { demoEnabled: boolean }) {
           {demoEnabled ? "Explore with a demo account, or sign in with your own." : "Use the account provided by your site administrator."}
         </p>
       </div>
+
+      {notice && <p className="alert alert-warn" role="alert" style={{ margin: 0 }}><AlertTriangle size={16} aria-hidden="true" />{notice}</p>}
 
       {demoEnabled && (
         <form action={demoAction} className="demo-grid">

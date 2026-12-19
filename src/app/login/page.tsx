@@ -4,8 +4,9 @@ import { getProfile } from "@/lib/auth";
 import { BrandMark } from "@/components/brand/logo";
 import { LoginPanel } from "./login-panel";
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   if (await getProfile()) redirect("/");
+  const { error } = await searchParams;
   const demoEnabled = process.env.DEMO_MODE === "true";
 
   return (
@@ -52,7 +53,7 @@ export default async function LoginPage() {
       </section>
 
       <section className="login-panel">
-        <LoginPanel demoEnabled={demoEnabled} />
+        <LoginPanel demoEnabled={demoEnabled} notice={error === "invite" ? "That set-up link has expired or was already used. Ask your manager to add you again for a fresh link." : undefined} />
       </section>
     </main>
   );

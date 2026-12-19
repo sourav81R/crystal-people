@@ -65,3 +65,16 @@ export const explainResponseSchema = z
 
 export type AiDraft = z.infer<typeof aiResponseSchema>;
 export type Explanation = z.infer<typeof explainResponseSchema>;
+
+const shortText = (max: number) => z.string().trim().min(1).max(max);
+
+/** Manager → "Add team member". Role is always employee; managers are created by an admin. */
+export const inviteSchema = z
+  .object({
+    full_name: z.string().trim().min(2).max(120),
+    email: z.string().trim().toLowerCase().email().max(254),
+    job_title: shortText(80),
+    department: shortText(80),
+    site: shortText(80),
+  })
+  .strict();
