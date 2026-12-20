@@ -35,11 +35,12 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
           <div className="sidebar-site">
             <span>Site</span>
             <strong>{profile.site}</strong>
-            <div className="zone-row" aria-label="Temperature zones at this site">
-              <span className="zone frozen">−18°C</span>
-              <span className="zone chilled">+4°C</span>
-              <span className="zone ambient">+25°C</span>
-            </div>
+            <span className="zone-title">Storage zones · target temperature</span>
+            <ul className="zone-row">
+              <li className="zone frozen" title="Frozen zone, kept at −18°C (target, not a live reading)"><span>Frozen</span><b>−18°C</b></li>
+              <li className="zone chilled" title="Chilled zone, kept at +4°C (target, not a live reading)"><span>Chilled</span><b>+4°C</b></li>
+              <li className="zone ambient" title="Ambient zone, kept at +25°C (target, not a live reading)"><span>Ambient</span><b>+25°C</b></li>
+            </ul>
           </div>
         )}
 
