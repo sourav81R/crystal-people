@@ -4,7 +4,7 @@
 
 A manager scores each team member monthly on Output Quality, Attendance and Teamwork (1–5) and writes feedback. Each employee sees their own history as a timeline. AI is used in two places where it does real work: turning a manager's rough shift notes into fair, specific feedback (and catching notes that contradict the scores), and explaining feedback to floor staff in **English, हिंदी or বাংলা**.
 
-> **Live demo:** _add Vercel URL_ · Click **Continue as Manager** or **Continue as Employee**. No password needed. All people and data are fictional.
+> **Live demo:** https://crystal-people-rust.vercel.app · Click **Continue as Manager** or **Continue as Employee**. No password needed. All people and data are fictional.
 
 ---
 

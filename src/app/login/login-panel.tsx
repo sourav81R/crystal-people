@@ -3,7 +3,6 @@
 import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowRight, Eye, EyeOff, HardHat, LoaderCircle, Lock, UserCog } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { demoSignIn, type DemoState } from "./actions";
 
@@ -23,6 +22,9 @@ export function LoginPanel({ demoEnabled, notice }: { demoEnabled: boolean; noti
     event.preventDefault();
     setError("");
     setBusy(true);
+    // The Supabase browser client (~57 KB) loads only when someone signs in with email,
+    // so the login page itself stays light on phones.
+    const { createClient } = await import("@/lib/supabase/client");
     const { error: authError } = await createClient().auth.signInWithPassword({ email: email.trim(), password });
     if (authError) {
       setError("That email and password combination did not work.");

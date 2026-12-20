@@ -8,7 +8,7 @@ import { monthlyTrend } from "@/lib/insights";
 import type { Review } from "@/types/domain";
 import { BandChip, Delta, ScorePill } from "@/components/ui/score";
 import { DimensionBars } from "@/components/charts/dimension-bars";
-import { TrendChart } from "@/components/charts/trend-chart";
+import { LazyTrendChart } from "@/components/charts/lazy-trend-chart";
 import { FeedbackExplainer } from "@/components/employee/feedback-explainer";
 
 const SCORING = [
@@ -76,13 +76,13 @@ export default async function EmployeeHome() {
 
       <div className="emp-grid section">
         <section className="card">
-          <div className="card-head"><div><h3>Your progress</h3><p>Each area, month by month</p></div></div>
-          <TrendChart data={monthlyTrend(reviews)} height={220} caption="Your scores per area by month, on a 1 to 5 scale" />
+          <div className="card-head"><div><h2>Your progress</h2><p>Each area, month by month</p></div></div>
+          <LazyTrendChart data={monthlyTrend(reviews)} height={220} caption="Your scores per area by month, on a 1 to 5 scale" />
         </section>
 
         <section className="card recent-card" aria-labelledby="earlier-title">
           <div className="card-head">
-            <div><h3 id="earlier-title">Earlier check-ins</h3><p>{earlier.length ? "Tap a month to read the full feedback" : "Your earlier months will show here"}</p></div>
+            <div><h2 id="earlier-title">Earlier check-ins</h2><p>{earlier.length ? "Tap a month to read the full feedback" : "Your earlier months will show here"}</p></div>
             {reviews.length > 1 && <Link className="link" href="/employee/performance">All {reviews.length} <ArrowRight size={15} aria-hidden="true" /></Link>}
           </div>
           {earlier.length > 0 ? (
@@ -123,7 +123,7 @@ export default async function EmployeeHome() {
 
       <section className="card scoring-strip section" aria-labelledby="scoring-title">
         <div className="scoring-intro">
-          <h3 id="scoring-title">How scoring works</h3>
+          <h2 id="scoring-title">How scoring works</h2>
           <p>1 = needs urgent support · 3 = meets expectations · 5 = outstanding</p>
           <p className="scoring-private"><ShieldCheck size={14} aria-hidden="true" /> Only you and your manager can see your reviews.</p>
         </div>

@@ -143,7 +143,7 @@ function NextSteps({ first }: { first: string }) {
   const s = first === "they" ? "" : "s";
   return (
     <aside className="card card-pad invite-steps">
-      <h3><KeyRound size={17} aria-hidden="true" /> What happens next</h3>
+      <h2><KeyRound size={17} aria-hidden="true" /> What happens next</h2>
       <ol>
         <li><strong>You share the link</strong><span>On WhatsApp, or copy it anywhere. Link previews won&apos;t use it up.</span></li>
         <li><strong>{who} tap{s} &quot;Set up my account&quot;</strong><span>The link works once and expires after an hour.</span></li>

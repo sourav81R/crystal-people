@@ -44,8 +44,7 @@ export const aiResponseSchema = z
   })
   .strict();
 
-export const LANGUAGES = { en: "English", hi: "हिंदी", bn: "বাংলা" } as const;
-export type Language = keyof typeof LANGUAGES;
+export { LANGUAGES, type Language } from "./languages";
 
 /** Employee → "Explain my feedback". */
 export const explainRequestSchema = z

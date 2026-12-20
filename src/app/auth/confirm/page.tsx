@@ -4,7 +4,7 @@ import { BrandMark } from "@/components/brand/logo";
 import { Copyright } from "@/components/shell/copyright";
 import { acceptInvite } from "./actions";
 
-export const metadata: Metadata = { title: "Set up your account" };
+export const metadata: Metadata = { title: "Set up your account", robots: { index: false, follow: false } };
 
 /**
  * Landing page for invite links. Opening it does NOT use the token: chat apps

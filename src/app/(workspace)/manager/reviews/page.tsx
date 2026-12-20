@@ -26,7 +26,7 @@ export default async function ReviewsPage() {
       </header>
 
       {months.length === 0 ? (
-        <div className="card empty"><h3>No reviews yet</h3><p>Completed check-ins will appear here, grouped by month.</p></div>
+        <div className="card empty"><h2>No reviews yet</h2><p>Completed check-ins will appear here, grouped by month.</p></div>
       ) : (
         <div style={{ display: "grid", gap: 22 }}>
           {months.map((month) => {
@@ -36,7 +36,7 @@ export default async function ReviewsPage() {
               <section key={month} className="card" style={{ overflow: "hidden" }}>
                 <div className="card-head" style={{ paddingBottom: 14, borderBottom: "1px solid var(--line)" }}>
                   <div>
-                    <h3>{monthLabel(month)}</h3>
+                    <h2>{monthLabel(month)}</h2>
                     <p>{rows.length} of {members.length} reviewed · average {avg.toFixed(2)}</p>
                   </div>
                 </div>

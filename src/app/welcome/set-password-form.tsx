@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 
 const MIN_LENGTH = 10;
@@ -22,6 +21,7 @@ export function SetPasswordForm() {
     if (password.length < MIN_LENGTH) return setError(`Use at least ${MIN_LENGTH} characters.`);
     if (password !== confirm) return setError("The two passwords don't match.");
     setBusy(true);
+    const { createClient } = await import("@/lib/supabase/client");
     const { error: updateError } = await createClient().auth.updateUser({ password });
     if (updateError) {
       setBusy(false);

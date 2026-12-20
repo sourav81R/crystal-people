@@ -6,7 +6,7 @@ import { BrandMark } from "@/components/brand/logo";
 import { Copyright } from "@/components/shell/copyright";
 import { SetPasswordForm } from "./set-password-form";
 
-export const metadata: Metadata = { title: "Choose your password" };
+export const metadata: Metadata = { title: "Choose your password", robots: { index: false, follow: false } };
 
 export default async function WelcomePage() {
   const profile = await getProfile();

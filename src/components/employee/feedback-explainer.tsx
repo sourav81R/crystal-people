@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { CircleCheck, Languages, LoaderCircle, Sparkles, Target } from "lucide-react";
-import { LANGUAGES, type Explanation, type Language } from "@/lib/validation";
+import { LANGUAGES, type Language } from "@/lib/languages";
+import type { Explanation } from "@/lib/validation";
 
 type State = { status: "idle" } | { status: "loading"; language: Language } | { status: "done"; language: Language; data: Explanation } | { status: "error"; message: string };
 

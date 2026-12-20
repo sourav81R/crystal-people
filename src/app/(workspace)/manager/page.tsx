@@ -5,7 +5,7 @@ import { loadTeam } from "@/lib/team";
 import { currentMonth, isMonth, monthLabel, shiftMonth } from "@/lib/dates";
 import { overallOf } from "@/lib/scores";
 import { groupByEmployee, monthlyTrend, signalsFor, type SignalKind } from "@/lib/insights";
-import { TrendChart } from "@/components/charts/trend-chart";
+import { LazyTrendChart } from "@/components/charts/lazy-trend-chart";
 import { MonthPicker } from "@/components/manager/month-picker";
 import { Roster, type RosterEntry } from "@/components/manager/roster";
 import { Avatar } from "@/components/ui/avatar";
@@ -105,7 +105,7 @@ export default async function ManagerDashboard({ searchParams }: { searchParams:
                 <ClipboardPen size={17} aria-hidden="true" /> Continue reviews
               </Link>
             )}
-            <Link className="btn btn-secondary" href="/manager/employees/new" aria-label="Add team member">
+            <Link className="btn btn-secondary" href="/manager/employees/new">
               <UserPlus size={17} aria-hidden="true" /> <span className="lbl-long">Add team member</span><span className="lbl-short">Add member</span>
             </Link>
             <Link className="btn btn-secondary" href="/manager/reviews">
@@ -145,17 +145,17 @@ export default async function ManagerDashboard({ searchParams }: { searchParams:
         <section className="card">
           <div className="card-head">
             <div>
-              <h3>Team trend</h3>
+              <h2>Team trend</h2>
               <p>{cycleComplete ? "Average score per area, last six review months" : `Completed cycles only. ${monthLabel(monthDate).split(" ")[0]} joins when all reviews are in.`}</p>
             </div>
           </div>
-          <TrendChart data={trend} caption="Team average score per area by month, on a 1 to 5 scale" />
+          <LazyTrendChart data={trend} caption="Team average score per area by month, on a 1 to 5 scale" />
         </section>
 
         <section className="card" id="pulse">
           <div className="card-head">
             <div>
-              <h3>Team pulse</h3>
+              <h2>Team pulse</h2>
               <p>Who to talk to first this cycle</p>
             </div>
           </div>

@@ -9,7 +9,7 @@ import { monthlyTrend, signalsFor } from "@/lib/insights";
 import type { Review, TeamMember } from "@/types/domain";
 import { Avatar } from "@/components/ui/avatar";
 import { BandChip, Delta, ScorePill } from "@/components/ui/score";
-import { TrendChart } from "@/components/charts/trend-chart";
+import { LazyTrendChart } from "@/components/charts/lazy-trend-chart";
 import { DimensionBars } from "@/components/charts/dimension-bars";
 import { ReviewTimeline } from "@/components/reviews/review-timeline";
 import { RestoreBanner } from "@/components/manager/restore-banner";
@@ -78,8 +78,8 @@ export default async function EmployeeDetail({ params }: { params: Promise<{ id:
       {latest ? (
         <div className="grid-2">
           <section className="card">
-            <div className="card-head"><div><h3>Score trend</h3><p>Each area across recent reviews</p></div></div>
-            <TrendChart data={monthlyTrend(reviews)} caption={`${person.full_name}'s scores per area by month`} />
+            <div className="card-head"><div><h2>Score trend</h2><p>Each area across recent reviews</p></div></div>
+            <LazyTrendChart data={monthlyTrend(reviews)} caption={`${person.full_name}'s scores per area by month`} />
           </section>
           <section className="card card-pad" style={{ display: "grid", gap: 18, alignContent: "start" }}>
             <div>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Languages, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { getProfile } from "@/lib/auth";
@@ -5,6 +6,25 @@ import { BrandMark } from "@/components/brand/logo";
 import { Copyright } from "@/components/shell/copyright";
 import { LoginPanel } from "./login-panel";
 import { CheckinPhoto } from "./checkin-photo";
+import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: { absolute: SITE_TITLE },
+  alternates: { canonical: "/login" },
+};
+
+/** Structured data so search engines understand what the app is and who built it. */
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: SITE_NAME,
+  url: `${SITE_URL}/login`,
+  description: SITE_DESCRIPTION,
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Any (web browser)",
+  inLanguage: ["en", "hi", "bn"],
+  author: { "@type": "Person", name: SITE_AUTHOR },
+};
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   if (await getProfile()) redirect("/");
@@ -13,6 +33,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <main className="login">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA).replace(/</g, "\\u003c") }} />
       <section className="login-story">
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <BrandMark />

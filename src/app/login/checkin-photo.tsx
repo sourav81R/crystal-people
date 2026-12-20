@@ -1,4 +1,5 @@
 import { getImageProps } from "next/image";
+import { preload } from "react-dom";
 import photo from "./checkin-team.jpg";
 import photoNarrow from "./checkin-team-narrow.jpg";
 
@@ -23,9 +24,13 @@ export function CheckinPhoto() {
   const { props: { srcSet: narrowSet } } = getImageProps({ ...common, src: photoNarrow, sizes: "100vw" });
   const { props } = getImageProps({ ...common, src: photo, sizes: "(max-width: 900px) 100vw, 880px" });
 
+  // Start each photo download from <head>, one per screen size, so it never waits for the CSS.
+  preload(props.src, { as: "image", imageSrcSet: props.srcSet, imageSizes: props.sizes, media: "(min-width: 701px)", fetchPriority: "high" });
+  preload(photoNarrow.src, { as: "image", imageSrcSet: narrowSet, imageSizes: "100vw", media: "(max-width: 700px)", fetchPriority: "high" });
+
   return (
     <figure className="story-photo">
-      <div className="story-photo-frame">
+      <div className="story-photo-frame" style={{ backgroundImage: `url(${photo.blurDataURL})` }}>
         <picture>
           <source media="(max-width: 700px)" srcSet={narrowSet} />
           {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from getImageProps */}
