@@ -3,13 +3,14 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import {
-  ArrowUpRight, CircleCheck, Clock3, FileX2, History, LoaderCircle, Lock, LogOut, RotateCcw, Search, SquarePen, Trash2, TriangleAlert, UserMinus, UserX, Users, X,
+  CircleCheck, FileX2, History, LoaderCircle, LogOut, RotateCcw, Search, Trash2, TriangleAlert, UserMinus, UserX, Users, X,
 } from "lucide-react";
 import type { RemovedMember, TeamMember } from "@/types/domain";
 import { Avatar } from "@/components/ui/avatar";
 import { FilterSelect } from "@/components/ui/filter-select";
 import { Delta, ScorePill } from "@/components/ui/score";
 import { formatMobile, mobileMatches } from "@/lib/phone";
+import { MaskIcon } from "@/components/ui/mask-icon";
 import { deleteRemovedMembers, removeTeamMembers, restoreTeamMembers } from "@/app/(workspace)/manager/team-actions";
 
 export type RosterEntry = {
@@ -265,10 +266,10 @@ export function Roster({
               </Link>
               <span className="cell-muted col-dept">{person.department ?? "—"}</span>
               <span className="cell-muted col-site">{person.site?.split(",")[0] ?? "—"}</span>
-              <span className="col-status"><span className="status removed"><UserMinus size={15} aria-hidden="true" /> Removed {removedOn(person.removed_at)}</span></span>
+              <span className="col-status"><span className="status removed"><MaskIcon name="user-minus" size={15} /> Removed {removedOn(person.removed_at)}</span></span>
               <span className="row-actions">
                 <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => run({ action: "restore", ids: [person.id] })}>
-                  <RotateCcw size={14} aria-hidden="true" /> Restore
+                  <MaskIcon name="rotate-ccw" size={14} /> Restore
                 </button>
                 <button
                   type="button"
@@ -278,7 +279,7 @@ export function Roster({
                   disabled={busy}
                   onClick={() => setConfirm({ action: "delete", ids: [person.id] })}
                 >
-                  <Trash2 size={17} strokeWidth={2.2} aria-hidden="true" />
+                  <MaskIcon name="trash" size={17} />
                 </button>
               </span>
             </li>
@@ -314,9 +315,9 @@ export function Roster({
                 <span className="col-status">
                   {mode === "cycle" ? (
                     done ? (
-                      <span className="status done"><CircleCheck size={15} aria-hidden="true" /> Done · {cycleScore!.toFixed(2)}</span>
+                      <span className="status done"><MaskIcon name="circle-check" size={15} /> Done · {cycleScore!.toFixed(2)}</span>
                     ) : (
-                      <span className="status pending"><Clock3 size={15} aria-hidden="true" /> Pending</span>
+                      <span className="status pending"><MaskIcon name="clock" size={15} /> Pending</span>
                     )
                   ) : lastScore !== null ? (
                     <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
@@ -331,21 +332,21 @@ export function Roster({
                   {mode === "cycle" ? (
                     done ? (
                       <Link className="edit-icon-btn" href={reviewHref} aria-label={`Edit ${member.full_name}’s review`} title="Edit review">
-                        <SquarePen size={17} strokeWidth={2.2} aria-hidden="true" />
+                        <MaskIcon name="square-pen" size={17} />
                       </Link>
                     ) : (
                       <Link className="btn btn-primary btn-sm" href={reviewHref}>
-                        Start review <ArrowUpRight size={14} aria-hidden="true" />
+                        Start review <MaskIcon name="arrow-up-right" size={14} />
                       </Link>
                     )
                   ) : (
                     <Link className="btn btn-secondary btn-sm history-btn" href={`/manager/employees/${member.id}`} aria-label={`View ${member.full_name}’s history`}>
-                      <span className="btn-label">View history</span> <ArrowUpRight size={14} aria-hidden="true" />
+                      <span className="btn-label">View history</span> <MaskIcon name="arrow-up-right" size={14} />
                     </Link>
                   )}
                   {locked ? (
                     <span className="delete-icon-btn is-locked" title="Demo sign-in account: kept so the demo always works" role="img" aria-label="Demo sign-in account, can't be removed">
-                      <Lock size={16} aria-hidden="true" />
+                      <MaskIcon name="lock" size={16} />
                     </span>
                   ) : (
                     <button
@@ -356,7 +357,7 @@ export function Roster({
                       disabled={busy}
                       onClick={() => setConfirm({ action: "remove", ids: [member.id] })}
                     >
-                      <Trash2 size={17} strokeWidth={2.2} aria-hidden="true" />
+                      <MaskIcon name="trash" size={17} />
                     </button>
                   )}
                 </span>
