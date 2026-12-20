@@ -1,13 +1,15 @@
 import { getClaims, requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import AvatarUploader from "@/components/profile/avatar-uploader";
+import { MobileEditor } from "@/components/profile/mobile-editor";
 
 export default async function ProfilePage() {
   const [profile, claims, supabase] = await Promise.all([requireProfile(), getClaims(), createClient()]);
   const { data: signed } = profile.avatar_path ? await supabase.storage.from("avatars").createSignedUrl(profile.avatar_path, 300) : { data: null };
 
-  const details: Array<[string, string | null | undefined]> = [
+  const details: Array<[string, React.ReactNode]> = [
     ["Email", typeof claims?.email === "string" ? claims.email : undefined],
+    ["Mobile", <MobileEditor key="mobile" initial={profile.mobile} />],
     ["Role", profile.role === "manager" ? "Manager" : "Team member"],
     ["Job title", profile.job_title],
     ["Department", profile.department],
@@ -20,7 +22,7 @@ export default async function ProfilePage() {
         <div>
           <p className="eyebrow">Your account</p>
           <h1>Profile</h1>
-          <p className="lede">Your details come from your site&apos;s records. You can change your photo.</p>
+          <p className="lede">Your details come from your site&apos;s records. You can change your photo and mobile number.</p>
         </div>
       </header>
       <div className="profile-grid">

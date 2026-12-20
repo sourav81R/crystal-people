@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Building2, ClipboardPlus, MapPin } from "lucide-react";
+import { ArrowLeft, Building2, ClipboardPlus, MapPin, Phone } from "lucide-react";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { currentMonth } from "@/lib/dates";
 import { overallOf } from "@/lib/scores";
 import { monthlyTrend, signalsFor } from "@/lib/insights";
 import type { Review, TeamMember } from "@/types/domain";
+import { formatMobile } from "@/lib/phone";
 import { Avatar } from "@/components/ui/avatar";
 import { BandChip, Delta, ScorePill } from "@/components/ui/score";
 import { LazyTrendChart } from "@/components/charts/lazy-trend-chart";
@@ -22,7 +23,7 @@ export default async function EmployeeDetail({ params }: { params: Promise<{ id:
   // RLS: a manager can read only profiles and reviews of their own team. The role check runs alongside.
   const [, { data: member }, { data: history }, { data: membership }] = await Promise.all([
     requireProfile("manager"),
-    supabase.from("profiles").select("id, full_name, department, job_title, site, role").eq("id", id).maybeSingle(),
+    supabase.from("profiles").select("id, full_name, department, job_title, site, role, mobile").eq("id", id).maybeSingle(),
     supabase.from("performance_reviews").select("*").eq("employee_id", id).order("review_month", { ascending: false }),
     supabase.from("team_members").select("removed_at").eq("employee_id", id).maybeSingle(),
   ]);
@@ -51,6 +52,11 @@ export default async function EmployeeDetail({ params }: { params: Promise<{ id:
             <p className="lede" style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 6, fontSize: 14 }}>
               {person.department && <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><Building2 size={15} aria-hidden="true" />{person.department}</span>}
               {person.site && <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><MapPin size={15} aria-hidden="true" />{person.site}</span>}
+              {person.mobile && (
+                <a className="person-phone" href={`tel:${person.mobile}`} aria-label={`Call ${person.full_name} on ${formatMobile(person.mobile)}`}>
+                  <Phone size={15} aria-hidden="true" />{formatMobile(person.mobile)}
+                </a>
+              )}
             </p>
           </div>
         </div>

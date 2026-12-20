@@ -6,6 +6,7 @@ import { getProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { inviteSchema } from "@/lib/validation";
+import { normalizeMobile } from "@/lib/phone";
 
 export type InviteState =
   | { status: "idle" }
@@ -44,6 +45,8 @@ export async function inviteTeamMember(_state: InviteState, formData: FormData):
     return fail(field === "email" ? "Enter a valid email address." : field === "full_name" ? "Enter the person's full name." : "Fill in job title, department and site.");
   }
   const input = parsed.data;
+  const mobile = normalizeMobile(formData.get("mobile"));
+  if (!mobile.ok) return fail("Enter a 10-digit mobile number starting with 6, 7, 8 or 9, or leave it empty.");
 
   // Rate limit runs as the manager (RLS-scoped RPC) before any privileged work.
   const supabase = await createClient();
@@ -73,6 +76,7 @@ export async function inviteTeamMember(_state: InviteState, formData: FormData):
       job_title: input.job_title,
       department: input.department,
       site: input.site,
+      mobile: mobile.value,
     });
     const { error: teamError } = profileError
       ? { error: profileError }
@@ -113,6 +117,10 @@ export async function inviteTeamMember(_state: InviteState, formData: FormData):
     if (again.error) return fail("Could not create a new link. Please try again.");
     link = linkFor(again.data.properties.hashed_token, "magiclink");
   }
-  const { data: person } = await admin.from("profiles").select("full_name").eq("id", existing.id).single();
+  const { data: person } = await admin.from("profiles").select("full_name, mobile").eq("id", existing.id).single();
+  // They never signed in, so the manager's number is the only one: keep it current.
+  if (mobile.value && person && person.mobile !== mobile.value) {
+    await admin.from("profiles").update({ mobile: mobile.value }).eq("id", existing.id);
+  }
   return { status: "ok", name: person?.full_name ?? input.full_name, email: input.email, link, reissued: true };
 }

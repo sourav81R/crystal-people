@@ -9,6 +9,7 @@ import type { RemovedMember, TeamMember } from "@/types/domain";
 import { Avatar } from "@/components/ui/avatar";
 import { FilterSelect } from "@/components/ui/filter-select";
 import { Delta, ScorePill } from "@/components/ui/score";
+import { formatMobile, mobileMatches } from "@/lib/phone";
 import { deleteRemovedMembers, removeTeamMembers, restoreTeamMembers } from "@/app/(workspace)/manager/team-actions";
 
 export type RosterEntry = {
@@ -69,9 +70,11 @@ export function Roster({
   const sites = useMemo(() => [...new Set(allPeople.map((m) => m.site).filter(Boolean))] as string[], [allPeople]);
   const departments = useMemo(() => [...new Set(allPeople.map((m) => m.department).filter(Boolean))].sort() as string[], [allPeople]);
 
+  // A search with 3+ digits also finds people by any part of their mobile number.
+  const byMobile = (member: TeamMember) => mobileMatches(member.mobile, query);
   const matches = (member: TeamMember) => {
     const text = `${member.full_name} ${member.job_title ?? ""} ${member.department ?? ""}`.toLowerCase();
-    if (query && !text.includes(query.trim().toLowerCase())) return false;
+    if (query.trim() && !text.includes(query.trim().toLowerCase()) && !byMobile(member)) return false;
     if (site !== "all" && member.site !== site) return false;
     if (department !== "all" && member.department !== department) return false;
     return true;
@@ -181,7 +184,7 @@ export function Roster({
         <label className="search">
           <Search size={16} aria-hidden="true" />
           <span className="visually-hidden">Search team members</span>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, role or department" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, role, department or mobile" />
         </label>
         {sites.length > 1 && (
           <FilterSelect
@@ -257,7 +260,7 @@ export function Roster({
                 <Avatar name={person.full_name} />
                 <span className="person-copy">
                   <strong>{person.full_name}</strong>
-                  <small>{person.job_title ?? "Team member"}</small>
+                  <small>{person.job_title ?? "Team member"}{byMobile(person) && person.mobile && <span className="mobile-hit"> · {formatMobile(person.mobile)}</span>}</small>
                 </span>
               </Link>
               <span className="cell-muted col-dept">{person.department ?? "—"}</span>
@@ -303,7 +306,7 @@ export function Roster({
                   <Avatar name={member.full_name} />
                   <span className="person-copy">
                     <strong>{member.full_name}{locked && <span className="demo-tag">Demo login</span>}</strong>
-                    <small>{member.job_title ?? "Team member"}</small>
+                    <small>{member.job_title ?? "Team member"}{byMobile(member) && member.mobile && <span className="mobile-hit"> · {formatMobile(member.mobile)}</span>}</small>
                   </span>
                 </Link>
                 <span className="cell-muted col-dept">{member.department ?? "—"}</span>

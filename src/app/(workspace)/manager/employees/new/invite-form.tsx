@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, Check, Copy, KeyRound, LoaderCircle, MessageCircle, ShieldCheck, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
+import { formatMobile, mobileProblem, normalizeMobile } from "@/lib/phone";
+import { MobileInput } from "@/components/ui/mobile-input";
 import { inviteTeamMember, type InviteState } from "./actions";
 
 type Props = {
@@ -16,11 +18,10 @@ type Props = {
   jobTitles: string[];
 };
 
-/** 10-digit Indian mobiles get the +91 prefix; anything else is used as typed (digits only). */
+/** WhatsApp wants the international number as digits only; "" when none was typed or it isn't valid. */
 function whatsappNumber(raw: string) {
-  const digits = raw.replace(/\D/g, "");
-  if (digits.length === 10) return `91${digits}`;
-  return digits.length >= 11 ? digits : "";
+  const result = normalizeMobile(raw);
+  return result.ok && result.value ? result.value.slice(1) : "";
 }
 
 export function InviteForm(props: Props) {
@@ -31,7 +32,10 @@ export function InviteForm(props: Props) {
 function InviteRound({ enabled, managerName, defaultSite, sites, departments, jobTitles, onAnother }: Props & { onAnother: () => void }) {
   const [state, action, pending] = useActionState<InviteState, FormData>(inviteTeamMember, { status: "idle" });
   const [mobile, setMobile] = useState("");
+  const [mobileTouched, setMobileTouched] = useState(false);
+  const mobileError = mobileTouched ? mobileProblem(mobile) : "";
   const [copied, setCopied] = useState(false);
+
 
   if (state.status === "ok") {
     const first = state.name.split(" ")[0];
@@ -46,7 +50,7 @@ function InviteRound({ enabled, managerName, defaultSite, sites, departments, jo
             <div>
               <span className="chip tone-excellent"><Check size={13} aria-hidden="true" /> {state.reissued ? "New link created" : "Added to your team"}</span>
               <h2>{state.name}</h2>
-              <p className="muted" style={{ margin: 0 }}>{state.email}</p>
+              <p className="muted" style={{ margin: 0 }}>{state.email}{whatsappNumber(mobile) && <> · {formatMobile(`+${whatsappNumber(mobile)}`)}</>}</p>
             </div>
           </div>
 
@@ -76,7 +80,20 @@ function InviteRound({ enabled, managerName, defaultSite, sites, departments, jo
 
   return (
     <div className="invite-layout">
-      <form action={action} className="card card-pad form-stack" style={{ gap: 16 }}>
+      <form
+        // Submitting through onSubmit (not the action prop) stops React clearing the form,
+        // so after an error (bad number, quota, email in use) nothing has to be typed again.
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (mobileProblem(mobile)) {
+            setMobileTouched(true);
+            e.currentTarget.querySelector<HTMLInputElement>('input[name="mobile"]')?.focus();
+            return;
+          }
+          const data = new FormData(e.currentTarget);
+          startTransition(() => action(data));
+        }}
+        className="card card-pad form-stack" style={{ gap: 16 }}>
         {!enabled && (
           <p className="alert alert-warn" style={{ margin: 0 }}><AlertTriangle size={16} aria-hidden="true" />Invites need the server key (SUPABASE_SERVICE_ROLE_KEY) configured on this deployment.</p>
         )}
@@ -114,16 +131,26 @@ function InviteRound({ enabled, managerName, defaultSite, sites, departments, jo
             </select>
           </label>
           <label className="field">
-            Mobile <span className="field-hint" style={{ display: "inline" }}>(optional)</span>
-            {/* No name attribute: the number never leaves the browser, it only pre-fills WhatsApp. */}
-            <input className="input" type="tel" inputMode="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="98xxxxxx21" autoComplete="off" />
-            <span className="field-hint">Only used to open WhatsApp. Not saved.</span>
+            <span>Mobile <span className="field-optional">(optional)</span></span>
+            <MobileInput
+              name="mobile"
+              value={mobile}
+              onValueChange={(digits) => { setMobile(digits); setMobileTouched(false); }}
+              onBlur={() => setMobileTouched(true)}
+              placeholder="10-digit mobile"
+              autoComplete="off"
+              invalid={!!mobileError}
+              aria-describedby="invite-mobile-hint"
+            />
+            {mobileError
+              ? <span className="field-hint field-error" id="invite-mobile-hint" role="alert">{mobileError} Or leave it empty.</span>
+              : <span className="field-hint" id="invite-mobile-hint">Saved to their profile for you to reach them, and fills in WhatsApp. They can change it.</span>}
           </label>
         </div>
 
         <p className="alert alert-info" style={{ margin: 0 }}>
           <ShieldCheck size={16} aria-hidden="true" />
-          They join as an <strong>&nbsp;employee on your team</strong>. They&apos;ll see only their own reviews.
+          <span>They join as an <strong>employee on your team</strong>. They&apos;ll see only their own reviews.</span>
         </p>
         {state.status === "error" && <p className="alert alert-error" role="alert" style={{ margin: 0 }}><AlertTriangle size={16} aria-hidden="true" />{state.message}</p>}
         <div className="form-footer">

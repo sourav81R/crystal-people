@@ -15,7 +15,7 @@ type MemberRow = { employee_id: string; removed_at: string | null; profiles: unk
  */
 export async function loadTeam() {
   const supabase = await createClient();
-  const PERSON = "profiles!team_members_employee_id_fkey(id, full_name, department, job_title, site)";
+  const PERSON = "profiles!team_members_employee_id_fkey(id, full_name, department, job_title, site, mobile)";
   const [teamResult, { data: reviewRows }, { data: demoIds }] = await Promise.all([
     supabase.from("team_members").select(`employee_id, removed_at, ${PERSON}`).order("created_at"),
     supabase.from("performance_reviews").select("*").order("review_month", { ascending: false }),

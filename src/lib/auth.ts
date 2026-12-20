@@ -27,7 +27,7 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
   const claims = await getClaims();
   if (!claims) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("profiles").select("id, full_name, role, department, job_title, site, avatar_path").eq("id", claims.sub).single();
+  const { data } = await supabase.from("profiles").select("id, full_name, role, department, job_title, site, avatar_path, mobile").eq("id", claims.sub).single();
   return data as Profile | null;
 });
 

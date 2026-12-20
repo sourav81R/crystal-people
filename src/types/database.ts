@@ -5,9 +5,9 @@ export type Database = {
     Enums: { profile_role: "manager" | "employee" };
     Tables: {
       profiles: {
-        Row: { id:string; full_name:string; role:"manager"|"employee"; department:string|null; job_title:string|null; site:string|null; avatar_path:string|null; created_at:string };
-        Insert: { id:string; full_name:string; role:"manager"|"employee"; department?:string|null; job_title?:string|null; site?:string|null; avatar_path?:string|null };
-        Update: { full_name?:string; avatar_path?:string|null };
+        Row: { id:string; full_name:string; role:"manager"|"employee"; department:string|null; job_title:string|null; site:string|null; avatar_path:string|null; mobile:string|null; created_at:string };
+        Insert: { id:string; full_name:string; role:"manager"|"employee"; department?:string|null; job_title?:string|null; site?:string|null; avatar_path?:string|null; mobile?:string|null };
+        Update: { full_name?:string; avatar_path?:string|null; mobile?:string|null };
         Relationships: [];
       };
       team_members: {
