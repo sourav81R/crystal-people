@@ -1267,6 +1267,12 @@ a.person:hover strong { color: var(--frost-700); }
 .pt-icon.warn { background: var(--watch-bg); color: var(--watch); }
 .pt-icon.ok { background: var(--excellent-bg); color: var(--excellent); }
 .pt-icon.info { background: var(--blue-50); color: var(--blue-600); }
+.pt-icon.danger { background: #fef2f2; color: #c81e1e; }
+.confirm-ack {
+  display: flex; align-items: flex-start; gap: 10px; margin-top: 4px; padding: 12px 14px; border-radius: 12px;
+  background: #fef2f2; border: 1px solid #fecaca; font-size: 13.5px; font-weight: 600; color: #7f1d1d; cursor: pointer; text-align: left;
+}
+.confirm-ack .check { margin-top: 1px; accent-color: #c81e1e; }
 .confirm-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px; }
 .confirm-actions .btn { min-height: 48px; border-radius: 12px; font-size: 15px; }
 .confirm-actions .btn-danger { background: #c81e1e; box-shadow: 0 6px 16px -6px rgb(200 30 30 / 0.55); }

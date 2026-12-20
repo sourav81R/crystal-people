@@ -43,6 +43,7 @@ export type Database = {
       consume_invite_quota: { Args: Record<string, never>; Returns:boolean };
       demo_account_ids: { Args: Record<string, never>; Returns:string[] };
       set_team_members_removed: { Args: { p_employee_ids:string[]; p_removed:boolean }; Returns:string[] };
+      delete_removed_team_members: { Args: { p_employee_ids:string[] }; Returns:string[] };
     };
     CompositeTypes: Record<string, never>;
   };

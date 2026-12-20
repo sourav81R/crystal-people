@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import {
-  ArrowUpRight, CircleCheck, Clock3, History, LoaderCircle, Lock, LogOut, RotateCcw, Search, SquarePen, Trash2, UserMinus, Users, X,
+  ArrowUpRight, CircleCheck, Clock3, FileX2, History, LoaderCircle, Lock, LogOut, RotateCcw, Search, SquarePen, Trash2, TriangleAlert, UserMinus, UserX, Users, X,
 } from "lucide-react";
 import type { RemovedMember, TeamMember } from "@/types/domain";
 import { Avatar } from "@/components/ui/avatar";
 import { FilterSelect } from "@/components/ui/filter-select";
 import { Delta, ScorePill } from "@/components/ui/score";
-import { removeTeamMembers, restoreTeamMembers } from "@/app/(workspace)/manager/team-actions";
+import { deleteRemovedMembers, removeTeamMembers, restoreTeamMembers } from "@/app/(workspace)/manager/team-actions";
 
 export type RosterEntry = {
   member: TeamMember;
@@ -21,7 +21,7 @@ export type RosterEntry = {
 };
 
 type Filter = "all" | "pending" | "done" | "removed";
-type Pending = { action: "remove" | "restore"; ids: string[] };
+type Pending = { action: "remove" | "restore" | "delete"; ids: string[] };
 type Toast = { message: string; undo?: Pending; tone: "ok" | "error" };
 
 const removedOn = (iso: string) =>
@@ -50,6 +50,8 @@ export function Roster({
   const [confirm, setConfirm] = useState<Pending | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [busy, startTransition] = useTransition();
+  // Permanent delete needs an explicit "I understand" tick before the button unlocks.
+  const [ackFor, setAckFor] = useState<Pending | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   // If the last removed person is restored, the Removed tab disappears: fall back to All.
@@ -132,7 +134,10 @@ export function Roster({
 
   function run({ action, ids }: Pending, fromUndo = false) {
     startTransition(async () => {
-      const result = action === "remove" ? await removeTeamMembers(ids) : await restoreTeamMembers(ids);
+      const result =
+        action === "remove" ? await removeTeamMembers(ids)
+        : action === "delete" ? await deleteRemovedMembers(ids)
+        : await restoreTeamMembers(ids);
       setConfirm(null);
       if (!result.ok) {
         setToast({ tone: "error", message: result.message });
@@ -145,6 +150,10 @@ export function Roster({
         return;
       }
       const who = label(done);
+      if (action === "delete") {
+        setToast({ tone: "ok", message: `${who} ${done.length === 1 ? "was" : "were"} deleted permanently.` });
+        return;
+      }
       setToast(
         action === "remove"
           ? { tone: "ok", message: `${who} ${done.length === 1 ? "was" : "were"} removed from your team.`, undo: { action: "restore", ids: done } }
@@ -155,6 +164,8 @@ export function Roster({
 
   const confirmNames = confirm ? confirm.ids.map((id) => names.get(id)).filter(Boolean) as string[] : [];
   const removing = confirm?.action === "remove";
+  const deleting = confirm?.action === "delete";
+  const understood = confirm !== null && ackFor === confirm;
 
   const segments: [Filter, string][] =
     mode === "cycle"
@@ -198,7 +209,7 @@ export function Roster({
       {showingRemoved && (
         <p className="roster-note">
           <UserMinus size={16} aria-hidden="true" />
-          Removed people can&apos;t sign in and don&apos;t count in your team totals. Their review history is kept, and you can restore them anytime.
+          Removed people can&apos;t sign in and don&apos;t count in your team totals. Their review history is kept: restore them anytime, or delete them permanently.
         </p>
       )}
 
@@ -255,6 +266,16 @@ export function Roster({
               <span className="row-actions">
                 <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => run({ action: "restore", ids: [person.id] })}>
                   <RotateCcw size={14} aria-hidden="true" /> Restore
+                </button>
+                <button
+                  type="button"
+                  className="delete-icon-btn"
+                  title="Delete permanently"
+                  aria-label={`Delete ${person.full_name} permanently`}
+                  disabled={busy}
+                  onClick={() => setConfirm({ action: "delete", ids: [person.id] })}
+                >
+                  <Trash2 size={17} strokeWidth={2.2} aria-hidden="true" />
                 </button>
               </span>
             </li>
@@ -347,9 +368,14 @@ export function Roster({
         <div className="bulk-bar" role="region" aria-label="Selected team members">
           <span className="bulk-count"><b>{chosen.length}</b> selected</span>
           {showingRemoved ? (
-            <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => run({ action: "restore", ids: chosen })}>
-              {busy ? <LoaderCircle size={15} className="spin" aria-hidden="true" /> : <RotateCcw size={15} aria-hidden="true" />} Restore selected
-            </button>
+            <>
+              <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => run({ action: "restore", ids: chosen })}>
+                {busy ? <LoaderCircle size={15} className="spin" aria-hidden="true" /> : <RotateCcw size={15} aria-hidden="true" />} Restore
+              </button>
+              <button type="button" className="btn btn-danger btn-sm" disabled={busy} onClick={() => setConfirm({ action: "delete", ids: chosen })}>
+                <Trash2 size={15} aria-hidden="true" /> Delete
+              </button>
+            </>
           ) : (
             <button type="button" className="btn btn-danger btn-sm" disabled={busy} onClick={() => setConfirm({ action: "remove", ids: chosen })}>
               <Trash2 size={15} aria-hidden="true" /> Remove selected
@@ -373,12 +399,14 @@ export function Roster({
             <button type="button" className="confirm-close" aria-label="Close" onClick={() => setConfirm(null)} disabled={busy}>
               <X size={18} aria-hidden="true" />
             </button>
-            <span className={`confirm-icon${removing ? " danger" : ""}`} aria-hidden="true">
-              {removing ? <UserMinus size={26} /> : <RotateCcw size={26} />}
+            <span className={`confirm-icon${removing || deleting ? " danger" : ""}`} aria-hidden="true">
+              {deleting ? <Trash2 size={26} /> : removing ? <UserMinus size={26} /> : <RotateCcw size={26} />}
             </span>
             <div className="confirm-heading">
               <h2 id="confirm-title">
-                {confirm.ids.length === 1 ? "Remove from your team?" : `Remove ${people(confirm.ids.length)}?`}
+                {deleting
+                  ? confirm.ids.length === 1 ? "Delete permanently?" : `Delete ${people(confirm.ids.length)} permanently?`
+                  : confirm.ids.length === 1 ? "Remove from your team?" : `Remove ${people(confirm.ids.length)}?`}
               </h2>
               {confirm.ids.length === 1 ? (
                 <p className="confirm-person">{confirmNames[0] ?? "This person"}</p>
@@ -389,16 +417,36 @@ export function Roster({
                 </ul>
               )}
             </div>
-            <ul className="confirm-points">
-              <li><span className="pt-icon warn" aria-hidden="true"><LogOut size={15} /></span>They leave your team list and can&apos;t sign in.</li>
-              <li><span className="pt-icon ok" aria-hidden="true"><History size={15} /></span>Every past review is kept.</li>
-              <li><span className="pt-icon info" aria-hidden="true"><RotateCcw size={15} /></span><span>Restore anytime from the <b>Removed</b> tab.</span></li>
-            </ul>
+            {deleting ? (
+              <>
+                <ul className="confirm-points">
+                  <li><span className="pt-icon warn" aria-hidden="true"><UserX size={15} /></span>Their account, profile and photo are deleted.</li>
+                  <li><span className="pt-icon warn" aria-hidden="true"><FileX2 size={15} /></span>Every past review and its AI feedback is deleted.</li>
+                  <li><span className="pt-icon danger" aria-hidden="true"><TriangleAlert size={15} /></span><span><b>This can&apos;t be undone</b> and they can&apos;t be restored.</span></li>
+                </ul>
+                <label className="confirm-ack">
+                  <input type="checkbox" className="check" checked={understood} onChange={(e) => setAckFor(e.target.checked ? confirm : null)} disabled={busy} />
+                  I understand {confirm.ids.length === 1 ? "this person" : "these people"} will be deleted forever.
+                </label>
+              </>
+            ) : (
+              <ul className="confirm-points">
+                <li><span className="pt-icon warn" aria-hidden="true"><LogOut size={15} /></span>They leave your team list and can&apos;t sign in.</li>
+                <li><span className="pt-icon ok" aria-hidden="true"><History size={15} /></span>Every past review is kept.</li>
+                <li><span className="pt-icon info" aria-hidden="true"><RotateCcw size={15} /></span><span>Restore anytime from the <b>Removed</b> tab.</span></li>
+              </ul>
+            )}
             <div className="confirm-actions">
               <button type="button" className="btn btn-secondary" onClick={() => setConfirm(null)} disabled={busy} data-autofocus>Cancel</button>
-              <button type="button" className="btn btn-danger" onClick={() => run(confirm)} disabled={busy}>
-                {busy ? <><LoaderCircle size={16} className="spin" aria-hidden="true" /> Removing…</> : <><Trash2 size={16} aria-hidden="true" /> Remove from team</>}
-              </button>
+              {deleting ? (
+                <button type="button" className="btn btn-danger" onClick={() => run(confirm)} disabled={busy || !understood}>
+                  {busy ? <><LoaderCircle size={16} className="spin" aria-hidden="true" /> Deleting…</> : <><Trash2 size={16} aria-hidden="true" /> Delete permanently</>}
+                </button>
+              ) : (
+                <button type="button" className="btn btn-danger" onClick={() => run(confirm)} disabled={busy}>
+                  {busy ? <><LoaderCircle size={16} className="spin" aria-hidden="true" /> Removing…</> : <><Trash2 size={16} aria-hidden="true" /> Remove from team</>}
+                </button>
+              )}
             </div>
           </div>
         )}
